@@ -1,0 +1,29 @@
+{
+  "idle": {
+    "src": "art/milo_atlas_idle.webp",
+    "fps": 12,
+    "cols": 8,
+    "frames": 32,
+    "w": 121,
+    "h": 136,
+    "mode": "loop"
+  },
+  "cheer": {
+    "src": "art/milo_atlas_cheer.webp",
+    "fps": 12,
+    "cols": 8,
+    "frames": 28,
+    "w": 121,
+    "h": 136,
+    "mode": "bridge"
+  },
+  "worry": {
+    "src": "art/milo_atlas_worry.webp",
+    "fps": 12,
+    "cols": 8,
+    "frames": 28,
+    "w": 121,
+    "h": 136,
+    "mode": "bridge"
+  }
+}

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sand Block Mill: Drop Puzzle — Play Online &amp; Offline</title>
+  <meta name="description" content="Slide hollow wooden block molds across a 2D workshop tray and catch real-time pouring streams of sparkling sand! Relax No-Timer &amp; Rush modes, works 100% offline." />
+  <link rel="canonical" href="https://thanhpikachu-design.github.io/sand-block-mill-privacy/" />
+  <link rel="icon" href="assets/icon.webp" />
+  <meta property="og:title" content="Sand Block Mill: Drop Puzzle" />
+  <meta property="og:description" content="2D Sliding Polyomino Pit + Real-Time Sand Pouring Puzzle with Milo &amp; Pip!" />
+  <meta property="og:image" content="https://thanhpikachu-design.github.io/sand-block-mill-privacy/assets/og_banner_1200x630.png" />
+  <meta property="og:url" content="https://thanhpikachu-design.github.io/sand-block-mill-privacy/" />
+  <style>
+    :root {
+      --bg: #F8EFE0; --card: #FFFDF8; --ink: #3E2310; --sub: #5E3B1E;
+      --border: #C99C6C; --accent: #3FA63D; --accent-b: #1E5D1E;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #26160B; --card: #362011; --ink: #FFF6E5; --sub: #E4CAA6;
+        --border: #7E532B; --accent: #4BB948; --accent-b: #1E5D1E;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); text-wrap: balance; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 24px 18px 56px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; font-size: 18px; text-decoration: none; color: var(--ink); }
+    .brand img { width: 42px; height: 42px; border-radius: 11px; border: 2px solid var(--border); }
+    .lang-sel { padding: 6px 10px; border-radius: 10px; border: 2px solid var(--border); background: var(--card); color: var(--ink); font-weight: 700; }
+    .hero { display: grid; grid-template-columns: 1.08fr 1fr; gap: 26px; align-items: center; background: var(--card); border: 3px solid var(--border); border-radius: 26px; padding: 26px; box-shadow: 0 12px 32px rgba(40,20,6,.14); }
+    .hero img { width: 100%; border-radius: 18px; border: 3px solid var(--border); display: block; }
+    h1 { margin: 0 0 10px; font-size: clamp(27px, 4.4vw, 40px); line-height: 1.15; }
+    h2 { margin: 34px 0 14px; font-size: clamp(22px, 3.2vw, 28px); }
+    p { line-height: 1.6; color: var(--sub); margin: 0 0 12px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 13px 24px; border-radius: 18px; font-weight: 900; font-size: 17px; text-decoration: none; }
+    .btn-play { background: linear-gradient(#6EDB5A, var(--accent)); color: #FFFAF0; border: 3px solid var(--accent-b); box-shadow: 0 4px 0 var(--accent-b); }
+    .btn-install { background: var(--bg); color: var(--ink); border: 2.5px solid var(--border); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 2.5px solid var(--border); border-radius: 20px; padding: 18px; overflow: hidden; }
+    .card img { width: 100%; border-radius: 14px; border: 2px solid var(--border); margin-bottom: 12px; display: block; aspect-ratio: 4 / 3; object-fit: cover; }
+    .chap-card img { aspect-ratio: 3 / 4; }
+    .card h3 { margin: 0 0 6px; font-size: 18px; }
+    footer { margin-top: 40px; padding-top: 18px; border-top: 2px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--sub); }
+    footer a { color: var(--ink); font-weight: 800; }
+    @media (max-width: 740px) { .hero { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="https://thanhpikachu-design.github.io/">
+        <img src="assets/icon.webp" alt="Sand Block Mill" />
+        <span>LBUtilities Games</span>
+      </a>
+      <select id="lang-picker" class="lang-sel" aria-label="Language">
+        <option value="en">English</option>
+        <option value="en-IN">English (India)</option>
+        <option value="vi">Tiếng Việt</option>
+        <option value="hi">हिन्दी</option>
+        <option value="ur">اردو</option>
+        <option value="ar">العربية</option>
+        <option value="bn">বাংলা</option>
+        <option value="id">Bahasa Indonesia</option>
+        <option value="fil">Filipino</option>
+        <option value="es">Español</option>
+        <option value="pt">Português</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+      </select>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1 id="t-h1">Sand Block Mill: Drop Puzzle</h1>
+        <p id="t-lead">Join Milo the Fennec Artisan &amp; Pip in Oak Valley! Slide hollow Tetris-shaped wooden molds across a 2D workshop tray, unlock golden chains &amp; frosty ice tiles, and catch real-time pouring streams of sparkling sand.</p>
+        <div class="cta-row">
+          <a id="t-play" class="btn btn-play" href="play/">▶ Play Now in Browser</a>
+          <a id="t-a2hs" class="btn btn-install" href="play/?sheet=install">📱 Add to Home Screen</a>
+        </div>
+      </div>
+      <img src="assets/hero.webp" alt="Sand Block Mill Gameplay" />
+    </section>
+
+    <h2 id="t-sec-story">Story &amp; Characters</h2>
+    <section class="grid-2">
+      <article class="card">
+        <img src="assets/story_mill.webp" alt="Grandpa's Oak Valley Sand Mill" />
+        <h3 id="t-st1-h">Grandpa's Sleeping Sand Mill</h3>
+        <p id="t-st1-p">Starlight sand fills every glass hopper in Oak Valley, but tangled wooden molds block the spouts. Clear 2D paths so every stream flows cleanly again.</p>
+      </article>
+      <article class="card">
+        <img src="assets/story_milo_pip.webp" alt="Milo the Fennec Fox and Pip" />
+        <h3 id="t-st2-h">Milo &amp; Pip's Glowing Sand Jars</h3>
+        <p id="t-st2-p">Each filled mold seals with a wooden cork and rises into a collectible layered sand-art jar while Milo &amp; Pip cheer beside the tray.</p>
+      </article>
+    </section>
+
+    <h2 id="t-sec-modes">Four Ways to Play</h2>
+    <section class="grid-3">
+      <article class="card">
+        <h3>🌿 Relax (No Timer)</h3>
+        <p>Zero clock stress — plan smart 2D detours within a generous move budget. Fast-Finish Pour auto-completes the final sand grains!</p>
+      </article>
+      <article class="card">
+        <h3>⏱️ Rush &amp; 2x Layer</h3>
+        <p>Race the workshop clock in Rush Mode, or peel dual-color outer shells, numbered ice locks, brass rails, and golden padlocks in Layer Mode.</p>
+      </article>
+      <article class="card">
+        <h3>🏆 Daily Cup &amp; Offline PWA</h3>
+        <p>Play a fresh seeded puzzle every day, works 100% offline on iPhone/iPad Home Screen, Android, and Windows PC with mouse &amp; keyboard.</p>
+      </article>
+    </section>
+
+    <h2 id="t-sec-chaps">Three Handcrafted Workshop Chapters</h2>
+    <section class="grid-3">
+      <article class="card chap-card">
+        <img src="assets/chap1_oak.webp" alt="Chapter 1 Oak Valley Workshop" />
+        <h3>1. Oak Valley Workshop</h3>
+        <p>Warm honey-oak benches accompanied by acoustic marimba &amp; nylon-guitar melodies.</p>
+      </article>
+      <article class="card chap-card">
+        <img src="assets/chap2_oasis.webp" alt="Chapter 2 Desert Windmill Oasis" />
+        <h3>2. Desert Windmill Oasis</h3>
+        <p>Sunlit terracotta sandstone tables with succulents and breezy kalimba &amp; bamboo flute.</p>
+      </article>
+      <article class="card chap-card">
+        <img src="assets/chap3_frost.webp" alt="Chapter 3 Frost Crystal Cavern" />
+        <h3>3. Frost Crystal Cavern</h3>
+        <p>Winter-pine workbenches lit by brass lanterns with sparkling celesta &amp; concert harp.</p>
+      </article>
+    </section>
+
+    <footer>
+      <div>Support: <a href="mailto:thanhnm0001@gmail.com">thanhnm0001@gmail.com</a> · +85252405972</div>
+      <div>
+        <a href="privacy/">Privacy Policy</a> ·
+        <a href="play/">Play Web Version</a> ·
+        <a href="https://thanhpikachu-design.github.io/">More LBUtilities Games</a>
+      </div>
+    </footer>
+  </div>
+  <script>
+  (() => {
+    const D = {
+      'en-IN': {
+        h1: 'Sand Block Mill: Drop Puzzle',
+        lead: 'Slide 2D wooden block molds & catch sparkling pouring sand! Offline Relax No-Timer & Rush modes for every mobile.',
+        play: '▶ Play Free in Browser', a2hs: '📱 Add to Home Screen'
+      },
+      vi: {
+        h1: 'Cối Cát Khối Gỗ: Sand Block Mill',
+        lead: 'Cùng Cáo Cát Milo & chim nhỏ Pip khôi phục Cối Cát Thung Lũng Gỗ Sồi! Trượt khuôn gỗ rỗng 2D, mở xích khóa vàng & băng tuyết, hứng trọn dòng cát ngũ sắc chảy thời gian thực.',
+        play: '▶ Chơi Ngay Trên Trình Duyệt', a2hs: '📱 Thêm vào Màn hình chính',
+        s1: 'Cốt Truyện & Nhân Vật', s2: 'Bốn Chế Độ Chơi Hấp Dẫn', s3: 'Ba Chương Xưởng Cát Đặc Sắc'
+      },
+      hi: { h1: 'Sand Block Mill: रेत ब्लॉक पहेली', play: '▶ अभी ब्राउज़र में खेलें', a2hs: '📱 होम स्क्रीन पर जोड़ें' },
+      ur: { rtl: 1, h1: 'سینڈ بلاک مل: ڈراپ پزل', lead: 'میلو کے ساتھ لکڑی کے سانچوں کو سلائیڈ کریں اور رنگین ریت کے دھاروں کو پکڑیں! بغیر وقت کا پرسکون موڈ اور آف لائن کھیل۔', play: '▶ ابھی براؤزر میں کھیلیں', a2hs: '📱 ہوم اسکرین پر شامل کریں' },
+      ar: { rtl: 1, h1: 'طاحونة قوالب الرمل: Sand Block Mill', lead: 'اسحب القوالب الخشبية المجوفة في صينية ثنائية الأبعاد والتقط تيارات الرمل الملون المتدفقة! تعمل بدون إنترنت.', play: '▶ العب الآن في المتصفح', a2hs: '📱 أضف إلى الشاشة الرئيسية' },
+      bn: { h1: 'Sand Block Mill: বালি ব্লক পাজল', play: '▶ ব্রাউজারে খেলুন', a2hs: '📱 হোম স্ক্রিনে যোগ করুন' },
+      id: { h1: 'Sand Block Mill: Puzzle Pasir', play: '▶ Main Sekarang di Browser', a2hs: '📱 Tambah ke Layar Utama' },
+      fil: { h1: 'Sand Block Mill: Drop Puzzle', play: '▶ Maglaro Ngayon', a2hs: '📱 Idagdag sa Home Screen' },
+      es: { h1: 'Sand Block Mill: Rompecabezas de Arena', play: '▶ Jugar Ahora en el Navegador', a2hs: '📱 Añadir a Pantalla de Inicio' },
+      pt: { h1: 'Sand Block Mill: Puzzle de Areia', play: '▶ Jogar Agora no Navegador', a2hs: '📱 Adicionar à Tela Inicial' },
+      fr: { h1: 'Sand Block Mill : Puzzle de Sable', play: '▶ Jouer dans le Navigateur', a2hs: '📱 Ajouter à l’écran d’accueil' },
+      de: { h1: 'Sand Block Mill: Sand-Block-Puzzle', play: '▶ Jetzt im Browser spielen', a2hs: '📱 Zum Home-Bildschirm' },
+      ja: { h1: 'サンド・ブロック・ミル：砂流しパズル', play: '▶ ブラウザで今すぐ遊ぶ', a2hs: '📱 ホーム画面に追加' },
+      ko: { h1: '샌드 블록 밀: 모래 블록 퍼즐', play: '▶ 브라우저에서 바로 플레이', a2hs: '📱 홈 화면에 추가' }
+    };
+    const sel = document.getElementById('lang-picker');
+    const apply = code => {
+      const t = D[code];
+      document.documentElement.lang = code;
+      document.documentElement.dir = t && t.rtl ? 'rtl' : 'ltr';
+      if (!t) return;
+      if (t.h1) document.getElementById('t-h1').textContent = t.h1;
+      if (t.lead) document.getElementById('t-lead').textContent = t.lead;
+      if (t.play) document.getElementById('t-play').textContent = t.play;
+      if (t.a2hs) document.getElementById('t-a2hs').textContent = t.a2hs;
+      if (t.s1) document.getElementById('t-sec-story').textContent = t.s1;
+      if (t.s2) document.getElementById('t-sec-modes').textContent = t.s2;
+      if (t.s3) document.getElementById('t-sec-chaps').textContent = t.s3;
+    };
+    const nav = (navigator.languages || [navigator.language || 'en']).map(x => x.toLowerCase());
+    for (const raw of nav) {
+      const base = raw.split('-')[0];
+      if (base === 'en') break;
+      if (D[base]) { sel.value = base; apply(base); break; }
+    }
+    sel.onchange = () => { if (sel.value === 'en') location.reload(); else apply(sel.value); };
+  })();
+  </script>
+</body>
+</html>

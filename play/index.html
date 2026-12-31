@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><script src="quang-cao-thu/quang-cao-thu.js" defer></script><script src="dai-ho.js" defer></script><script>window.PORTAL = (() => {
+  'use strict';
+  const query = new URLSearchParams(location.search);
+  const PREFIX = 'sbm_';
+  const ADS = query.get('ad') === 'none' ? '' : 'own';
+  const SELF = 'sand-block-mill';
+
+  const box = {
+    get: k => { try { return localStorage.getItem(PREFIX + k); } catch { return null; } },
+    set: (k, v) => {
+      try {
+        if (v == null) localStorage.removeItem(PREFIX + k);
+        else localStorage.setItem(PREFIX + k, String(v));
+      } catch {  }
+    },
+  };
+
+  let kit = null;
+  let loud = true;
+  const house = () => kit ??= window.QuangCaoThu?.({
+    self: SELF,
+    lang: () => document.documentElement.lang || 'en',
+    sound: () => loud,
+    hold: on => { me.held = on; me.change(); },
+  }) ?? null;
+
+  const me = {
+    own: true,
+    place: 'web',
+    ready: Promise.resolve(),
+    query,
+    box,
+    flush() {},
+    language: null,
+    touch: matchMedia('(pointer:coarse)').matches,
+    sound: true,
+    held: false,
+    playing: false,
+    change() {},
+    restored() {},
+    sharing: 'link',
+    share() {},
+    straight: false, // Owner rule 25/12/2026: ALWAYS open on Home screen!
+    revives: Infinity,
+    breaks: ADS === 'own',
+    consent: null,
+    get videos() { return !!ADS; },
+    canVideo: () => !!ADS,
+    warm() {},
+    video(name, { sound = true, open = () => {}, end = () => {} } = {}) {
+      loud = sound;
+      const h = house();
+      if (h) {
+        const film = h.reward();
+        if (!film) { end(false); return; }
+        if (h.open) open();
+        film.then(r => end(r === true)).catch(() => end(false));
+        return;
+      }
+
+      me.held = true;
+      me.change();
+      open();
+      showFallbackStudioAd(name, ok => {
+        me.held = false;
+        me.change();
+        end(ok);
+      });
+    },
+    rest: async (name, sound = true) => {
+      loud = sound;
+      const h = house();
+      if (h) { await h.inter(); return; }
+    },
+
+    boards: {
+      kind: 'mau',
+      state: 'in',
+      spans: ['day', 'week', 'all'],
+      friends: false,
+      mark: null,
+      connect() {},
+      async load({ board, mineValue = 0, mineName = 'You' }) {
+        return {
+          state: 'ok',
+          rows: [],
+          mine: mineValue > 0 ? { rank: '—', name: mineName, value: mineValue, me: true } : null,
+        };
+      },
+      send() {},
+    },
+    cloud: null,
+
+    shop: (() => {
+      const ITEMS = [
+        { id: 'coins_600', kind: 'consumable', coins: 600, boosters: 0, usd: 0.99, vnd: 25000, sub: 'Starter Coin Pouch' },
+        { id: 'bundle_1800', kind: 'consumable', coins: 1800, boosters: 3, usd: 2.99, vnd: 75000, badge: 'BEST VALUE', sub: '+3 Hammer, Magnet & Freeze' },
+        { id: 'no_ads_pack', kind: 'permanent', coins: 500, boosters: 0, usd: 3.99, vnd: 99000, sub: 'Remove Break Ads + 500 Coins' },
+      ];
+      let seq = 0;
+      let ledgerRef = () => [];
+      let saveRef = () => {};
+      let askConfirm = async () => true;
+      const findItem = id => ITEMS.find(x => x.id === id);
+      const finishPending = (orderId, delayMs) => setTimeout(() => {
+        const rec = ledgerRef().find(x => x.order === orderId);
+        if (!rec || rec.state !== 'pending') return;
+        rec.state = 'done';
+        saveRef();
+        shopApi.change();
+      }, delayMs);
+
+      const shopApi = {
+        test: true,
+        items: ITEMS,
+        change() {},
+        bind({ getLedger, save, confirm }) {
+          ledgerRef = getLedger;
+          saveRef = save;
+          askConfirm = confirm;
+          for (const x of ledgerRef()) {
+            if (x.state === 'pending') finishPending(x.order, 2500);
+          }
+        },
+        price(id, lang = 'en') {
+          const it = findItem(id);
+          if (!it) return null;
+          return lang === 'vi'
+            ? `${String(it.vnd).replace(/\B(?=(\d{3})+$)/g, '.')} ₫`
+            : `${it.usd.toFixed(2)}`;
+        },
+        async buy(id) {
+          const it = findItem(id);
+          if (!it) return { state: 'error' };
+          const forced = query.get('mua') || '';
+          const existing = it.kind === 'permanent' && ledgerRef().find(x => x.id === id);
+          if (existing) {
+            return { state: existing.state === 'done' ? 'owned' : 'pending', order: existing.order };
+          }
+          const ok = await askConfirm(it);
+          if (!ok) return { state: 'cancel' };
+          await new Promise(r => setTimeout(r, 240));
+          if (forced === 'huy') return { state: 'cancel' };
+          if (forced === 'loi') return { state: 'error' };
+          const preOwned = forced === 'co' && it.kind === 'permanent';
+          const order = `thu-${Date.now().toString(36)}-${++seq}`;
+          const state = forced === 'cho' ? 'pending' : 'done';
+          ledgerRef().push({ id, order, state, given: preOwned });
+          saveRef();
+          if (state === 'pending') finishPending(order, 3200);
+          return { state: preOwned ? 'owned' : state, order };
+        },
+        async orders() {
+          return ledgerRef().map(x => ({ ...x }));
+        },
+        async given(orderId) {
+          const list = ledgerRef();
+          const idx = list.findIndex(x => x.order === orderId);
+          if (idx < 0) return;
+          list[idx].given = true;
+          const it = findItem(list[idx].id);
+          if (it?.kind === 'consumable') list.splice(idx, 1);
+          saveRef();
+        },
+        reset() {
+          ledgerRef().length = 0;
+          saveRef();
+        },
+      };
+      return shopApi;
+    })(),
+    say() {},
+    note() {},
+    progress() {},
+  };
+
+  function showFallbackStudioAd(placement, done) {
+    const ov = document.createElement('div');
+    ov.className = 'quang-cao-thu';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(24,14,8,.88);display:flex;align-items:center;justify-content:center;padding:16px';
+    ov.innerHTML = `<div style="max-width:380px;width:100%;background:#FFF6E3;border:4px solid #6E4423;border-radius:24px;padding:20px;text-align:center;color:#4B2E17;font-family:inherit;box-shadow:0 16px 40px rgba(0,0,0,.45)">
+      <div style="font-size:13px;font-weight:800;color:#8D5B2B;margin-bottom:6px">LBUtilities Studio · Test Video (${placement})</div>
+      <div style="background:linear-gradient(135deg,#256F7B,#4DB864);border-radius:16px;padding:26px 14px;color:#FFFAF0;font-weight:900;font-size:20px;margin-bottom:14px">
+        Wool Dragon Lamb &amp; Bus Depot Jam<br><span style="font-size:13px;font-weight:700;opacity:.9">More studio puzzle games on LBUtilities!</span>
+      </div>
+      <div id="qct-timer" style="font-size:15px;font-weight:800;margin-bottom:14px">Reward ready in 2s…</div>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button id="qct-skip" style="padding:10px 18px;border-radius:14px;border:2px solid #A39579;background:#EDE3D2;color:#5A3619;font-weight:800;cursor:pointer">✕ Close</button>
+        <button id="qct-claim" disabled style="padding:10px 22px;border-radius:14px;border:2px solid #276218;background:#52B848;color:#FFFAF0;font-weight:900;cursor:pointer;opacity:.55">Claim Reward</button>
+      </div>
+    </div>`;
+    document.body.append(ov);
+    let left = 2;
+    const tEl = ov.querySelector('#qct-timer');
+    const cBtn = ov.querySelector('#qct-claim');
+    const iv = setInterval(() => {
+      left--;
+      if (left <= 0) {
+        clearInterval(iv);
+        tEl.textContent = '✓ Video finished!';
+        cBtn.disabled = false;
+        cBtn.style.opacity = '1';
+      } else {
+        tEl.textContent = `Reward ready in ${left}s…`;
+      }
+    }, 850);
+    const finish = ok => { clearInterval(iv); ov.remove(); done(ok); };
+    ov.querySelector('#qct-skip').onclick = () => finish(left <= 0);
+    cBtn.onclick = () => finish(true);
+  }
+
+  return me;
+})();</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no" />
+  <title>Sand Block Mill: Drop Puzzle</title>
+  <meta name="app-version" content="1.1.8 web 2026-12-31T15:13+07:00" />
+  <meta name="color-scheme" content="only light" />
+  <meta name="theme-color" content="#FFF6E5" />
+  <link rel="preload" href="font/nunito-vua.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="font/nunito-dam.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="font/bvp-vua.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="font/bvp-dam.woff2" as="font" type="font/woff2" crossorigin />
+  <style>html,body{background:#5b3619;margin:0;padding:0;overflow:hidden}#load{z-index:999;color:#fff6e3;background:linear-gradient(#6e4423,#4a2c15);flex-direction:column;justify-content:center;align-items:center;gap:8px;font:900 22px system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif;display:flex;position:fixed;top:0;bottom:0;left:0;right:0}#load[hidden]{display:none!important}</style>
+  <script type="module" crossorigin src="./assets/index-BRz0LCOK.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DxTw2Hkh.css">
+<script>if ("standalone" in navigator) document.documentElement.classList.add("ios");</script>
+<meta name="description" content="Slide hollow Tetris block molds on an oak puzzle tray and catch pouring streams of colourful sand! Relax No-Timer mode, Rush Clock mode, works offline.">
+<link rel="canonical" href="https://thanhpikachu-design.github.io/sand-block-mill-privacy/play/">
+<meta property="og:title" content="Sand Block Mill: Drop Puzzle">
+<meta property="og:image" content="https://thanhpikachu-design.github.io/sand-block-mill-privacy/assets/og_banner_1200x630.png">
+<meta property="og:url" content="https://thanhpikachu-design.github.io/sand-block-mill-privacy/play/">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sand Mill">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>#edge{display:none}.ios #edge{display:block;position:fixed;top:0;left:0;right:0;height:12px;z-index:2147483647;pointer-events:none;background-color:#6E4423;-webkit-background-clip:text;background-clip:text}</style></head>
+<body><div id="edge" aria-hidden="true"></div>
+  <div id="load" aria-live="polite"><span>SAND BLOCK MILL</span><small style="font-size:13px;opacity:.85">Loading workshop…</small></div>
+  <div id="app">
+    <!-- HOME SCREEN (Always shown first — rule E1, matches thiet_ke_tong.png Screen 2) -->
+    <section id="home-screen" class="screen">
+      <div class="home-shell">
+        <header class="top-bar">
+          <button id="btn-home-gear" class="nut nut-rang-cua" aria-label="Settings"></button>
+          <button id="purse-home" class="purse-btn" data-action="shop" aria-label="Coins">
+            <img class="coin-ic" src="art/coin.webp" decoding="sync" alt="" />
+            <span class="purse-val chu">150</span>
+            <i class="purse-plus">+</i>
+          </button>
+        </header>
+
+        <div class="wood-title-plaque">
+          <h1 class="game-logo">
+            <span id="txt-title1" class="logo-carved">SAND BLOCK</span>
+            <span id="txt-title2" class="logo-carved logo-line2">MILL</span>
+          </h1>
+        </div>
+
+        <div id="hero-frame" class="hero-window vid-stack">
+          <img class="vid-poster" src="phim/nha_poster.webp" decoding="sync" alt="" />
+          <video id="hero-vid" class="vid-layer" muted playsinline webkit-playsinline loop autoplay preload="auto"></video>
+          <div id="hero-lock-overlay" class="hero-lock" hidden>
+            <img class="lock-badge-img" src="art/ic_lock.webp" decoding="sync" alt="" />
+            <p id="hero-lock-msg" class="chu" style="--v:#3a1d08"></p>
+          </div>
+        </div>
+
+        <div id="mode-grid" class="mode-grid" role="radiogroup" aria-label="Game Modes"></div>
+
+        <button id="btn-play-main" class="nut la btn-play-hero">
+          <span id="txt-play-main" class="chu play-big">PLAY</span>
+          <small id="txt-play-sub" class="chu play-sub">Relax · LV 1</small>
+        </button>
+
+        <nav class="home-nav">
+          <button id="btn-nav-gift" class="nut do nav-tile">
+            <i id="dot-gift" class="red-dot" hidden></i>
+            <img class="ic" data-ic="gift" src="art/ic_gift.webp" decoding="sync" alt="" />
+            <span id="txt-nav-gift" class="chu">GIFT</span>
+          </button>
+          <button id="btn-nav-day" class="nut cam nav-tile">
+            <img class="ic" data-ic="flame" src="art/ic_flame.webp" decoding="sync" alt="" />
+            <span id="txt-nav-day" class="chu">DAY 1</span>
+          </button>
+          <button id="btn-nav-top" class="nut vang nav-tile">
+            <img class="ic" data-ic="top" src="art/ic_top.webp" decoding="sync" alt="" />
+            <span id="txt-nav-top" class="chu">TOP</span>
+          </button>
+          <button id="btn-nav-levels" class="nut xanh nav-tile">
+            <img class="ic" data-ic="map" src="art/ic_map.webp" decoding="sync" alt="" />
+            <span id="txt-nav-levels" class="chu">LEVELS</span>
+          </button>
+        </nav>
+
+        <button id="btn-install-pwa" class="nut xanh install-strip" hidden>
+          <span id="txt-install-pwa" class="chu">Add to Home Screen</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN (Integrated Wooden Mill Cabinet in Portrait & Right-Sidebar in Landscape E3) -->
+    <section id="play-screen" class="screen" hidden>
+      <div id="game-wrap" class="game-wrap">
+        <canvas id="mill-canvas"></canvas>
+      </div>
+
+      <aside class="play-hud">
+        <div id="hud-top" class="hud-top">
+          <button id="btn-play-home" class="nut nut-nha" aria-label="Home"></button>
+          <button id="btn-play-level" class="nut kem level-pill">
+            <span id="txt-play-lv" class="chu-nau">LV 1</span>
+          </button>
+          <div id="hud-counter" class="nut cam counter-pill">
+            <img id="ic-play-clock" class="ic-xs" src="art/ic_dong_ho.webp" decoding="sync" alt="" />
+            <span id="txt-play-counter" class="chu">20</span>
+          </div>
+          <button id="purse-play" class="purse-btn" data-action="shop" aria-label="Coins">
+            <img class="coin-ic" src="art/coin.webp" decoding="sync" alt="" />
+            <span class="purse-val chu">150</span>
+            <i class="purse-plus">+</i>
+          </button>
+          <button id="btn-play-gear" class="nut nut-rang-cua-choi" aria-label="Settings"></button>
+        </div>
+
+        <div id="tut-bar" class="tut-bar" hidden>
+          <span id="txt-tut"></span>
+          <button id="btn-tut-skip" class="tut-skip">SKIP</button>
+        </div>
+
+        <div id="hud-bot" class="hud-bot">
+          <button id="boost-hammer" class="nut vang boost-btn" data-boost="hammer">
+            <kbd class="pc-key">1</kbd>
+            <span class="boost-ic-wrap">
+              <img class="ic" data-ic="hammer" src="art/ic_hammer.webp" decoding="sync" alt="" />
+            </span>
+            <b id="cnt-hammer" class="boost-cnt">3</b>
+            <span id="txt-b-hammer" class="chu">HAMMER</span>
+          </button>
+          <button id="boost-magnet" class="nut do boost-btn" data-boost="magnet">
+            <kbd class="pc-key">2</kbd>
+            <span class="boost-ic-wrap">
+              <img class="ic" data-ic="magnet" src="art/ic_magnet.webp" decoding="sync" alt="" />
+            </span>
+            <b id="cnt-magnet" class="boost-cnt">2</b>
+            <span id="txt-b-magnet" class="chu">MAGNET</span>
+          </button>
+          <button id="boost-freeze" class="nut xanh boost-btn" data-boost="freeze">
+            <kbd class="pc-key">3</kbd>
+            <span class="boost-ic-wrap">
+              <img class="ic" data-ic="freeze" src="art/ic_freeze.webp" decoding="sync" alt="" />
+            </span>
+            <b id="cnt-freeze" class="boost-cnt">3</b>
+            <span id="txt-b-freeze" class="chu">FREEZE</span>
+          </button>
+          <button id="boost-hint" class="nut ngoc boost-btn hint-landscape-only" aria-label="Hint">
+            <kbd class="pc-key">H</kbd>
+            <span class="boost-ic-wrap">
+              <img class="ic" data-ic="hint" src="art/ic_hint.webp" decoding="sync" alt="" />
+            </span>
+            <span id="txt-b-hint" class="chu">HINT</span>
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- TOAST STATUS (Positioned safely away from board & buttons E4) -->
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <!-- MODAL OVERLAY CONTAINER -->
+    <div id="modal-root" class="modal-backdrop" hidden></div>
+  </div>
+
+  <audio id="bgm-audio" loop preload="none"></audio>
+<script src="them-man-hinh.js" defer></script><script>if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js');</script></body>
+</html>

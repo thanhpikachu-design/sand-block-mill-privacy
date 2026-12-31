@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Privacy Policy — Sand Block Mill: Drop Puzzle</title>
+  <style>
+    :root { --bg: #FAF5EC; --ink: #3B2311; --link: #6E4423; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #26160B; --ink: #FFF6E5; --link: #F2B66D; } }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
+    main { max-width: 780px; margin: 0 auto; padding: 32px 20px 60px; }
+    h1, h2 { color: var(--ink); }
+    a { color: var(--link); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Privacy Policy — Sand Block Mill: Drop Puzzle</h1>
+    <p>Effective date: December 30, 2026 · Package ID: <code>com.thanhdesign.sandblockmill</code></p>
+    <p><strong>Sand Block Mill: Drop Puzzle</strong> is developed and published by LBUtilities (<code>thanhnm0001@gmail.com</code>, <code>+85252405972</code>).</p>
+
+    <h2>1. Local Offline Gameplay &amp; Browser Preview</h2>
+    <p>All puzzle levels, coin balances, settings, and in-progress boards run locally on your device. On the browser version hosted at <code>thanhpikachu-design.github.io</code>, game progress and optional preview store states are saved only inside your browser's local storage, and preview video breaks show clips of our own LBUtilities studio games without sending personal data to third-party ad networks.</p>
+
+    <h2>2. Android App Services (Google Play Release)</h2>
+    <p>When installed from Google Play on Android, the game operates without any private developer server and integrates the following Google services over encrypted HTTPS:</p>
+    <ul>
+      <li><strong>Google Play Games Services (Auto Sign-In, Leaderboards, Achievements &amp; Saved Games):</strong> When your device already has a Google Play Games profile, the game connects automatically at launch without interrupting gameplay. Google receives your Play Games display name, player ID, avatar, leaderboard scores, unlocked achievements, Saved Games progress snapshot, and service diagnostics. If you submit scores to public leaderboards, other players can see your Play Games display name, avatar, and score. Players without a Play Games profile can play the entire game offline and connect only if they tap <em>Connect</em> on the leaderboard.</li>
+      <li><strong>Google AdMob &amp; User Messaging Platform (UMP, Publisher <code>pub-8011591735458610</code>):</strong> Serves family-safe ads (rewarded videos at player request and occasional non-intrusive breaks between rounds, never during gameplay). AdMob may collect and share your device Advertising ID, approximate IP-derived coarse region, ad interaction events, and device diagnostics for ad delivery, frequency capping, measurement, and fraud prevention. In the EEA, UK, Switzerland, US states, and Vietnam, consent prompts are presented before personalized or regional advertising/analytics run, and you can review choices anytime in <em>Settings → Ad &amp; Privacy Choices</em>.</li>
+      <li><strong>Google Firebase (Analytics, Crashlytics, Performance &amp; Remote Config):</strong> Collects anonymous crash stack traces, technical performance metrics, and aggregated gameplay interaction events over HTTPS so we can fix bugs and keep 60fps stability. No personal text, contacts, photos, or precise GPS location are ever collected.</li>
+      <li><strong>Local Daily Reminders:</strong> Optional reminders are scheduled strictly locally on your device via Android WorkManager only if you switch on <em>Daily Reminder</em> in Settings, and every notification includes a one-tap <em>Turn off reminders</em> button.</li>
+    </ul>
+
+    <h2 id="delete">3. Data Retention &amp; How to Delete Your Data (<code>#delete</code>)</h2>
+    <ul>
+      <li><strong>Switch off or erase Cloud Save inside the game:</strong> Open <em>Settings</em> in Sand Block Mill to toggle off <em>Google Cloud Save</em>.</li>
+      <li><strong>Delete Google Play Games data permanently:</strong> Open the <strong>Google Play Games</strong> app on Android → tap <em>More (⋮) → Settings → Delete Play Games account &amp; data</em>, and click <em>Delete</em> next to <strong>Sand Block Mill: Drop Puzzle</strong> (or manage connected apps at <a href="https://myaccount.google.com/permissions" rel="noopener">myaccount.google.com/permissions</a>).</li>
+      <li><strong>Reset Advertising ID &amp; Local Progress:</strong> On Android, go to <em>Settings → Google → Ads</em> to reset or delete your Advertising ID, or clear app storage in <em>Settings → Apps → Sand Block Mill → Storage → Clear data</em>. On web browsers, clear site data for <code>thanhpikachu-design.github.io</code>.</li>
+    </ul>
+
+    <h2>4. Contact Us</h2>
+    <p>Questions or privacy requests: <a href="mailto:thanhnm0001@gmail.com">thanhnm0001@gmail.com</a> · Phone: +85252405972.</p>
+    <p><a href="../">← Back to Sand Block Mill</a> · <a href="https://thanhpikachu-design.github.io/">LBUtilities Studio Home</a></p>
+  </main>
+  <script>
+    (() => {
+      const SUPPORTED = ['en', 'en-IN', 'hi', 'vi', 'ar', 'ur', 'bn', 'id', 'fil'];
+      const nav = (navigator.languages || [navigator.language || 'en']).map(x => x.toLowerCase());
+      const first = (nav[0] || 'en').split('-')[0];
+      if (first === 'ar' || first === 'ur') {
+        document.documentElement.lang = first;
+        document.documentElement.dir = 'rtl';
+      } else if ((nav[0] || '') === 'en-in' && SUPPORTED.includes('en-IN')) {
+        document.documentElement.lang = 'en-IN';
+      }
+    })();
+  </script>
+</body>
+</html>
